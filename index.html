@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="Pixel Highway Racer - game balap arcade 16-bit satu file: 9 hypercar, skill mobil unik, 5 supir, dan 3 rival AI." />
+  <meta name="description" content="Pixel Highway Racer - game balap arcade 16-bit satu file: 9 hypercar, skill mobil unik, 5 supir, 4 medan, dan 3 rival AI." />
   <meta name="theme-color" content="#08090c" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2308090c'/%3E%3Crect x='2' y='7' width='12' height='4' fill='%23f2c94c'/%3E%3Crect x='4' y='5' width='6' height='3' fill='%23e9e6dd'/%3E%3Crect x='3' y='11' width='3' height='2' fill='%23a3a9b3'/%3E%3Crect x='10' y='11' width='3' height='2' fill='%23a3a9b3'/%3E%3C/svg%3E" />
   <title>Pixel Highway Racer — 16-Bit Arcade</title>
@@ -673,6 +673,43 @@
       overflow: hidden;
     }
 
+    /* Stand companion readout */
+    .stand-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      margin: -8px 0 18px;
+      border: 1px solid var(--line);
+      background: #14181e;
+    }
+    .stand-portrait {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+      background: #12161d;
+    }
+    .stand-copy {
+      min-width: 0;
+    }
+    .stand-kicker {
+      font-size: 10px;
+      color: var(--faint);
+    }
+    .stand-name {
+      margin-top: 1px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stand-desc {
+      margin-top: 2px;
+      font-size: 10px;
+      line-height: 1.35;
+      color: var(--dim);
+    }
+
     /* Selected car readout */
     .car-detail {
       display: grid;
@@ -968,6 +1005,18 @@
       .driver-skill-desc {
         display: none;
       }
+      .stand-panel {
+        margin: -6px 0 10px;
+        padding: 6px 8px;
+        gap: 9px;
+      }
+      .stand-portrait {
+        width: 44px;
+        height: 44px;
+      }
+      .stand-desc {
+        display: none;
+      }
       .map-grid {
         margin-bottom: 10px;
       }
@@ -1016,6 +1065,22 @@
       .start-bar {
         margin: 0 -12px;
         padding: 8px 12px;
+      }
+      .result-head {
+        padding-top: 0;
+      }
+      .result-title {
+        font-size: 22px;
+      }
+      .result-table {
+        margin: 8px 0;
+      }
+      .result-line {
+        padding: 4px 0;
+      }
+      .actions {
+        gap: 6px;
+        padding-bottom: 8px;
       }
     }
 
@@ -1145,7 +1210,7 @@
           <div>
             <p class="title-kicker">Arcade balap 16-bit</p>
             <h1 class="title-logo">PIXEL<br /><span>HIGHWAY</span></h1>
-            <p class="title-lede">Sembilan mobil, lima supir, empat medan. Gas di pesisir, salju, gurun, atau jalur rally &mdash; salip lawan dan habiskan 10 km sebelum waktu habis.</p>
+            <p class="title-lede">Sembilan mobil, lima supir, lima stand, empat medan. Gas di pesisir, salju, gurun, atau jalur rally &mdash; salip lawan dan habiskan 10 km sebelum waktu habis.</p>
             <div class="title-actions">
               <button type="button" class="btn primary big" id="btnPlay">Mulai</button>
               <button type="button" class="btn" id="btnHowTo" aria-expanded="false" aria-controls="howTo">Cara main</button>
@@ -1202,7 +1267,7 @@
         <div class="panel-body">
           <header class="hero">
             <h1 class="hero-title">Garasi</h1>
-            <p class="hero-sub">Sembilan mobil, lima supir, empat medan. Skill supir di <b>E</b>, skill mobil di <b>F</b>.</p>
+            <p class="hero-sub">Sembilan mobil, lima supir, lima stand, empat medan. Skill supir di <b>E</b>, skill mobil di <b>F</b>.</p>
           </header>
 
           <div class="step">
@@ -1211,6 +1276,15 @@
             <span class="step-hint">Skill karakter &middot; E</span>
           </div>
           <div class="driver-grid" id="driverGrid"></div>
+
+          <div class="stand-panel">
+            <canvas class="stand-portrait" id="standPortrait" width="48" height="48" aria-hidden="true"></canvas>
+            <div class="stand-copy">
+              <div class="stand-kicker">Stand &middot; <span id="standDriver">-</span></div>
+              <div class="stand-name" id="standName">-</div>
+              <div class="stand-desc" id="standDesc"></div>
+            </div>
+          </div>
 
           <div class="step">
             <span class="step-name">Mobil</span>
@@ -1548,7 +1622,17 @@
         visor: "#1e293b",
         suit: "#dc2626",
         hair: "#1e293b",
-        hasHelmet: true
+        hasHelmet: true,
+        stand: {
+          name: "Yuki",
+          desc: "Stand tikungan. Ikut miring tiap kali kamu belok.",
+          hair: "#f2f5f0",
+          hairShade: "#c3d0c8",
+          eyes: "#4ade80",
+          outfit: "#20342a",
+          accent: "#dc2626",
+          style: "ribbon"
+        }
       },
       {
         id: "kaito",
@@ -1563,7 +1647,17 @@
         visor: "#38bdf8",
         suit: "#1d4ed8",
         hair: "#38bdf8",
-        hasHelmet: false
+        hasHelmet: false,
+        stand: {
+          name: "Momo",
+          desc: "Stand bensin. Mengaku bisa minum turbo.",
+          hair: "#f7a8c6",
+          hairShade: "#d1799e",
+          eyes: "#facc15",
+          outfit: "#23324a",
+          accent: "#38bdf8",
+          style: "headphone"
+        }
       },
       {
         id: "sera",
@@ -1578,7 +1672,17 @@
         visor: "#22d3ee",
         suit: "#581c87",
         hair: "#c084fc",
-        hasHelmet: true
+        hasHelmet: true,
+        stand: {
+          name: "Kuro",
+          desc: "Stand senja. Sering menghilang saat difoto.",
+          hair: "#3b2a52",
+          hairShade: "#241a33",
+          eyes: "#22d3ee",
+          outfit: "#2c1f3d",
+          accent: "#c084fc",
+          style: "hood"
+        }
       },
       {
         id: "bima",
@@ -1593,7 +1697,17 @@
         visor: "#090b12",
         suit: "#334155",
         hair: "#0f172a",
-        hasHelmet: false
+        hasHelmet: false,
+        stand: {
+          name: "Hana",
+          desc: "Stand penjaga. Tidak takut menabrak apa pun.",
+          hair: "#8a5a3b",
+          hairShade: "#6a4229",
+          eyes: "#facc15",
+          outfit: "#3a3524",
+          accent: "#facc15",
+          style: "horn"
+        }
       },
       {
         id: "ra",
@@ -1609,7 +1723,18 @@
         suit: "#262b33",
         hair: "#1a1e24",
         hasHelmet: true,
-        wildcard: true
+        wildcard: true,
+        stand: {
+          name: "Mitski",
+          desc: "Stand liar. Ikut mengundi tiap kali kamu pakai skill.",
+          hair: "#f2f5f0",
+          hair2: "#dd5b50",
+          hairShade: "#b98f8c",
+          eyes: "#dd5b50",
+          outfit: "#2a2222",
+          accent: "#e9e6dd",
+          style: "split"
+        }
       }
     ];
 
@@ -1774,6 +1899,110 @@
         p(4, 6, 9, 1, "#090b12");
         // Confident smirk
         p(7, 10, 3, 1, "#7c2d12");
+      }
+    }
+
+    // Anime-girl stand: small full-body pixel figure, 16x16 grid.
+    function drawStandAvatar(tCtx, k, size = 48, transparent = false, offX = 0, offY = 0) {
+      tCtx.imageSmoothingEnabled = false;
+      if (!transparent) {
+        tCtx.fillStyle = "#12161d";
+        tCtx.fillRect(offX, offY, size, size);
+        tCtx.fillStyle = k.hair;
+        tCtx.globalAlpha = 0.14;
+        tCtx.fillRect(offX, offY, size, Math.round(size * 0.72));
+        tCtx.globalAlpha = 1;
+        tCtx.fillStyle = k.accent;
+        tCtx.fillRect(offX, offY + size - 3, size, 3);
+      }
+      const s = size / 16;
+      const p = (x, y, w, h, col) => {
+        tCtx.fillStyle = col;
+        tCtx.fillRect(Math.round(offX + x * s), Math.round(offY + y * s), Math.ceil(w * s), Math.ceil(h * s));
+      };
+      const skin = "#ffd9be";
+      const skinShade = "#e8b48f";
+      const ink = "#141a24";
+      const shoe = "#20242c";
+
+      // Back hair silhouette + long locks
+      p(3, 0, 10, 1, k.hair);
+      p(2, 1, 12, 2, k.hair);
+      p(2, 3, 2, 6, k.hair);
+      p(12, 3, 2, 6, k.hair);
+      p(1, 4, 1, 7, k.hairShade);
+      p(14, 4, 1, 7, k.hairShade);
+
+      // Legs and shoes
+      p(6, 13, 2, 2, skinShade);
+      p(9, 13, 2, 2, skinShade);
+      p(5, 15, 3, 1, shoe);
+      p(9, 15, 3, 1, shoe);
+
+      // Outfit: torso, sleeves, hands, skirt
+      p(4, 8, 8, 3, k.outfit);
+      p(3, 9, 1, 2, k.outfit);
+      p(12, 9, 1, 2, k.outfit);
+      p(3, 11, 1, 1, skin);
+      p(12, 11, 1, 1, skin);
+      p(4, 11, 8, 1, k.outfit);
+      p(5, 12, 6, 1, k.outfit);
+      p(6, 8, 4, 1, k.accent);
+
+      // Face
+      p(4, 3, 8, 5, skin);
+      p(4, 7, 8, 1, skinShade);
+
+      // Bangs and front side hair
+      p(4, 3, 3, 2, k.hair);
+      p(9, 3, 3, 2, k.hair);
+      p(7, 4, 2, 1, k.hair);
+      p(3, 3, 1, 7, k.hair);
+      p(12, 3, 1, 7, k.hair);
+      if (k.style === "split" && k.hair2) {
+        p(8, 0, 5, 1, k.hair2);
+        p(8, 1, 6, 2, k.hair2);
+        p(9, 3, 3, 2, k.hair2);
+        p(12, 3, 2, 6, k.hair2);
+        p(14, 4, 1, 7, k.hair2);
+      }
+
+      // Eyes, mouth and blush
+      p(5, 5, 2, 2, k.eyes);
+      p(5, 6, 1, 1, ink);
+      p(6, 5, 1, 1, "#ffffff");
+      p(9, 5, 2, 2, k.eyes);
+      p(9, 6, 1, 1, ink);
+      p(9, 5, 1, 1, "#ffffff");
+      p(7, 7, 2, 1, "#a34d4d");
+      p(4, 6, 1, 1, "#e88f9c");
+      p(11, 6, 1, 1, "#e88f9c");
+
+      // Accessory
+      if (k.style === "ribbon") {
+        p(3, 0, 2, 2, k.accent);
+        p(6, 0, 2, 2, k.accent);
+        p(5, 1, 1, 1, "#b63c33");
+      } else if (k.style === "headphone") {
+        p(3, 0, 10, 1, k.accent);
+        p(1, 3, 2, 4, k.accent);
+        p(13, 3, 2, 4, k.accent);
+        p(1, 5, 2, 1, ink);
+        p(13, 5, 2, 1, ink);
+      } else if (k.style === "hood") {
+        p(2, 0, 12, 1, k.outfit);
+        p(1, 1, 1, 9, k.outfit);
+        p(14, 1, 1, 9, k.outfit);
+        p(2, 9, 1, 2, k.outfit);
+        p(13, 9, 1, 2, k.outfit);
+        p(5, 1, 6, 1, k.accent);
+      } else if (k.style === "horn") {
+        p(4, 0, 1, 1, k.accent);
+        p(3, 1, 2, 1, k.accent);
+        p(11, 0, 1, 1, k.accent);
+        p(11, 1, 2, 1, k.accent);
+        p(3, 2, 2, 1, "#8a5a00");
+        p(11, 2, 2, 1, "#8a5a00");
       }
     }
 
@@ -2570,6 +2799,7 @@
             c.classList.toggle("selected", on);
             c.setAttribute("aria-pressed", on ? "true" : "false");
           });
+          updateStandPanel();
         });
         driverGrid.appendChild(card);
       });
@@ -2578,6 +2808,21 @@
       filler.className = "driver-filler";
       filler.setAttribute("aria-hidden", "true");
       driverGrid.appendChild(filler);
+      updateStandPanel();
+    }
+
+    function updateStandPanel() {
+      const drv = DRIVERS[selectedDriverIdx];
+      const k = drv.stand;
+      if (!k) return;
+      const nameEl = document.getElementById("standName");
+      const driverEl = document.getElementById("standDriver");
+      const descEl = document.getElementById("standDesc");
+      const portrait = document.getElementById("standPortrait");
+      if (driverEl) driverEl.textContent = drv.name;
+      if (nameEl) nameEl.textContent = k.name;
+      if (descEl) descEl.textContent = k.desc;
+      if (portrait) drawStandAvatar(portrait.getContext("2d"), k, 48, false);
     }
 
     function buildMapMenu() {
@@ -3666,6 +3911,10 @@
       // 2. Themed shoulder strip + roadside scenery
       drawGround(theme);
 
+      // 3. Passing light poles + top guardrail
+      drawLightPoles(theme);
+      drawGuardrail(TOP_RAIL_Y, gameState.roadOffset, theme);
+
       // 4. Asphalt Highway (4 Lanes)
       ctx.fillStyle = theme.road;
       ctx.fillRect(0, ROAD_Y, W, ROAD_H);
@@ -3782,6 +4031,11 @@
               ctx.restore();
             } else {
               drawPixelCar(ctx, gameState.playerX, gameState.playerY, CARS[selectedCarIdx], gameState.wheelAngle, gameState.playerTilt, 1, true, playerFirst);
+            }
+            // Stand companion floats above the player's car.
+            if (curDrv.stand) {
+              const bob = Math.round(Math.sin(gameState.weatherT * 3.1) * 2);
+              drawStandAvatar(ctx, curDrv.stand, 32, true, Math.round(gameState.playerX) - 58, Math.round(gameState.playerY) - 54 + bob);
             }
             if (gameState.carSkillActive > 0) {
               const skCar = CARS[selectedCarIdx];
