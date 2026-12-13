@@ -4,23 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="description" content="Pixel Highway Racer - game balap arcade 16-bit satu file: 9 hypercar, skill mobil unik, 5 supir, 4 medan, dan 3 rival AI." />
-  <meta name="theme-color" content="#08090c" />
+  <meta name="theme-color" content="#07080b" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2308090c'/%3E%3Crect x='2' y='7' width='12' height='4' fill='%23f2c94c'/%3E%3Crect x='4' y='5' width='6' height='3' fill='%23e9e6dd'/%3E%3Crect x='3' y='11' width='3' height='2' fill='%23a3a9b3'/%3E%3Crect x='10' y='11' width='3' height='2' fill='%23a3a9b3'/%3E%3C/svg%3E" />
   <title>Pixel Highway Racer — 16-Bit Arcade</title>
   <style>
     :root {
-      --bg: #08090c;
-      --panel: #111419;
-      --panel-2: #171b21;
-      --panel-3: #1d2229;
-      --line: #282e37;
-      --line-2: #414954;
-      --text: #e9e6dd;
-      --dim: #a3a9b3;
-      --faint: #8a919b;
+      --bg: #07080b;
+      --panel: #0f1217;
+      --panel-2: #151a21;
+      --panel-3: #1c222a;
+      --line: #262d37;
+      --line-2: #3b4551;
+      --text: #f0ede4;
+      --dim: #a9b0ba;
+      --faint: #858d98;
       --accent: #f2c94c;
-      --accent-ink: #151104;
-      --danger: #dd5b50;
+      --accent-ink: #141003;
+      --danger: #e05a4e;
+      --cream: #f5ead0;
+      --shadow: #030405;
       --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", ui-monospace, "Courier New", monospace;
     }
     * {
@@ -51,12 +53,12 @@
       width: 100vw;
       height: 100vh;
       height: 100dvh;
-      max-width: 1280px;
-      max-height: 720px;
+      max-width: 1920px;
+      max-height: 1080px;
       aspect-ratio: 16 / 9;
       background: var(--bg);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
-      border: 1px solid #1c2129;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), inset 0 0 0 1px #1b212b;
+      border: 2px solid #202733;
       overflow: hidden;
     }
     @media (max-aspect-ratio: 16/9) {
@@ -91,6 +93,8 @@
       position: absolute;
       inset: 0;
       background-color: var(--bg);
+      background-image: radial-gradient(rgba(240, 237, 228, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -102,10 +106,22 @@
       z-index: 20;
     }
     .overlay.semi {
-      background-color: rgba(6, 7, 9, 0.86);
+      background-color: rgba(6, 7, 9, 0.88);
     }
     .overlay.hidden {
       display: none;
+    }
+
+    /* Checkered racing strip, hard pixel edges */
+    .flag-strip {
+      height: 6px;
+      flex-shrink: 0;
+      background-color: #0b0d11;
+      background-image:
+        linear-gradient(45deg, var(--accent) 25%, transparent 25%, transparent 75%, var(--accent) 75%),
+        linear-gradient(45deg, var(--accent) 25%, transparent 25%, transparent 75%, var(--accent) 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 6px 6px;
     }
     /* On portrait phones the 16:9 stage is short; let menus use the full screen. */
     @media (orientation: portrait) and (max-width: 900px) {
@@ -122,10 +138,12 @@
       cursor: pointer;
     }
     .boot {
-      width: min(420px, 100%);
-      border: 1px solid var(--line-2);
+      width: min(430px, 100%);
+      border: 2px solid var(--line-2);
+      border-top: 3px solid var(--accent);
       background: var(--panel);
-      padding: 18px 20px 20px;
+      padding: 18px 22px 20px;
+      box-shadow: 8px 8px 0 var(--shadow);
     }
     .boot-head {
       display: flex;
@@ -133,24 +151,30 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px dashed var(--line-2);
+    }
+    .boot .brand {
+      font-size: 11px;
     }
     .boot-code {
       font-size: 10px;
-      color: var(--faint);
+      letter-spacing: 0.14em;
+      color: var(--accent);
     }
     .boot-bar {
       margin-top: 18px;
-      height: 8px;
-      background: #0a0c10;
-      border: 1px solid var(--line);
+      height: 14px;
+      padding: 2px;
+      background: #090b0e;
+      border: 2px solid var(--line);
     }
     .boot-fill {
       display: block;
       width: 0;
       height: 100%;
-      background: var(--accent);
-      transition: width 0.2s linear;
+      background-color: var(--accent);
+      background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.32) 0 2px, transparent 2px 8px);
+      transition: width 0.18s steps(5, end);
     }
     .boot-meta {
       display: flex;
@@ -159,17 +183,34 @@
       gap: 12px;
       margin-top: 9px;
       font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       color: var(--faint);
     }
     .boot-meta b {
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
+    .boot-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
 
     #titleOverlay {
       z-index: 30;
       padding: 0;
       background-color: var(--bg);
+    }
+    #titleOverlay > .flag-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
     }
     .title-screen {
       width: 100%;
@@ -185,25 +226,50 @@
       justify-content: space-between;
       gap: 16px;
       padding-bottom: 14px;
-      border-bottom: 1px solid var(--line-2);
+      border-bottom: 2px solid var(--line-2);
     }
     .title-main {
       flex: 1 1 auto;
       min-height: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(230px, 0.75fr);
-      align-items: center;
+      display: flex;
+      align-items: flex-start;
       gap: 36px;
       padding: 26px 0;
       overflow-y: auto;
     }
+    .title-main > div {
+      flex: 1 1 0;
+      min-width: 0;
+      margin-block: auto;
+    }
+    .title-main > .title-side {
+      flex: 0 0 300px;
+      margin-block: auto;
+    }
     .title-kicker {
-      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 16px;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--accent);
+    }
+    .title-kicker::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      background: var(--accent);
+      animation: blink 1.1s steps(1, end) infinite;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.18; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .title-kicker::before { animation: none; }
     }
     .title-logo {
       margin: 0;
@@ -212,15 +278,33 @@
       letter-spacing: -0.035em;
       font-weight: 700;
       color: var(--text);
+      text-shadow: 5px 5px 0 #171b22;
     }
     .title-logo span {
       color: var(--accent);
+      text-shadow: 5px 5px 0 #3a2f0a;
     }
     .title-lede {
       max-width: 46ch;
       margin: 18px 0 0;
       font-size: 13px;
       line-height: 1.6;
+      color: var(--dim);
+    }
+    .title-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 18px;
+    }
+    .title-chips span {
+      padding: 3px 8px;
+      border: 1px solid var(--line-2);
+      background: #0b0e13;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       color: var(--dim);
     }
     .title-actions {
@@ -231,12 +315,26 @@
       margin-top: 24px;
     }
     .btn.big {
-      min-height: 46px;
-      padding: 10px 32px;
+      min-height: 48px;
+      padding: 11px 32px;
       font-size: 14px;
     }
     .title-side {
-      border-top: 1px solid var(--line-2);
+      border: 2px solid var(--line-2);
+      background: #0b0e13;
+      padding: 0 14px 2px;
+      box-shadow: 6px 6px 0 var(--shadow);
+    }
+    .title-side::before {
+      content: "Spesifikasi";
+      display: block;
+      padding: 10px 0 8px;
+      border-bottom: 1px solid var(--line-2);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
     }
     .side-row {
       display: flex;
@@ -245,29 +343,81 @@
       gap: 14px;
       padding: 10px 0;
       border-bottom: 1px solid var(--line);
-      font-size: 11px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: var(--faint);
+    }
+    .title-side .side-row:last-child {
+      border-bottom: 0;
     }
     .side-row b {
       color: var(--text);
       font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
       text-align: right;
     }
     .howto {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 28px;
-      padding: 16px 0;
-      border-top: 1px solid var(--line);
+      margin-top: 4px;
+      padding: 14px 0;
+      max-height: 46vh;
+      overflow-y: auto;
+      border-top: 2px dashed var(--line-2);
     }
     .howto.hidden {
       display: none;
     }
+    .howto-open .title-lede,
+    .howto-open .title-chips {
+      display: none;
+    }
+    .howto-open .title-main {
+      flex: 0 0 auto;
+    }
+    .howto-open .title-foot {
+      margin-top: auto;
+    }
+    .howto-close {
+      display: none;
+    }
+    @media (max-height: 560px), (max-width: 720px) {
+      .title-screen {
+        position: relative;
+      }
+      .howto {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 8;
+        margin: 0;
+        padding: 48px 18px 18px;
+        max-height: calc(100% - 20px);
+        overflow-y: auto;
+        align-content: start;
+        background: #0a0d12;
+        border: 2px solid var(--line-2);
+        box-shadow: 0 0 0 100vmax rgba(4, 5, 7, 0.74), 6px 6px 0 var(--shadow);
+      }
+      .howto-close {
+        display: inline-block;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+      }
+    }
     .howto-title {
       margin-bottom: 8px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      color: var(--text);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
     }
     .key-line {
       display: flex;
@@ -292,8 +442,9 @@
       gap: 14px;
       flex-wrap: wrap;
       padding-top: 14px;
-      border-top: 1px solid var(--line-2);
+      border-top: 2px solid var(--line-2);
       font-size: 10px;
+      letter-spacing: 0.04em;
       color: var(--faint);
     }
     .title-foot b {
@@ -309,9 +460,15 @@
         padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       }
       .title-main {
-        grid-template-columns: 1fr;
+        flex-direction: column;
         gap: 20px;
         padding: 18px 0;
+      }
+      .title-main > div,
+      .title-main > .title-side {
+        flex: 0 0 auto;
+        margin-block: 0;
+        width: 100%;
       }
       .title-logo {
         font-size: clamp(46px, 15vw, 74px);
@@ -332,9 +489,18 @@
         padding-bottom: 8px;
       }
       .title-main {
-        grid-template-columns: minmax(0, 1.5fr) minmax(200px, 0.8fr);
+        flex-direction: row;
         gap: 24px;
         padding: 10px 0;
+      }
+      .title-main > div {
+        flex: 1 1 0;
+        margin-block: auto;
+      }
+      .title-main > .title-side {
+        flex: 0 0 200px;
+        margin-block: auto;
+        width: auto;
       }
       .title-kicker {
         margin-bottom: 8px;
@@ -343,6 +509,9 @@
         font-size: 40px;
       }
       .title-lede {
+        display: none;
+      }
+      .title-chips {
         display: none;
       }
       .title-actions {
@@ -367,8 +536,9 @@
       display: flex;
       flex-direction: column;
       background: var(--panel);
-      border: 1px solid var(--line-2);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      border: 2px solid var(--line-2);
+      border-top: 3px solid var(--accent);
+      box-shadow: 8px 8px 0 var(--shadow);
       z-index: 2;
     }
     .panel.narrow {
@@ -380,24 +550,24 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 10px 20px;
+      padding: 11px 20px;
       border-bottom: 1px solid var(--line);
-      background: var(--panel);
+      background: var(--panel-2);
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: var(--dim);
     }
     .brand::before {
       content: "";
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       background: var(--accent);
     }
     .top-actions {
@@ -408,10 +578,12 @@
     }
     .best {
       font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--faint);
     }
     .best b {
-      color: var(--text);
+      color: var(--accent);
       font-weight: 700;
     }
     .panel-body {
@@ -420,21 +592,23 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      padding: 18px 20px 0;
+      padding: 20px 20px 0;
+      counter-reset: step;
     }
     .hero {
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .hero-title {
       margin: 0;
-      font-size: clamp(24px, 3.2vw, 32px);
-      line-height: 1.1;
+      font-size: clamp(26px, 3.4vw, 36px);
+      line-height: 1.05;
       letter-spacing: -0.01em;
       font-weight: 700;
       color: var(--text);
+      text-shadow: 3px 3px 0 #161a21;
     }
     .hero-sub {
-      margin: 8px 0 0;
+      margin: 9px 0 0;
       max-width: 62ch;
       font-size: 12px;
       line-height: 1.6;
@@ -448,22 +622,29 @@
       appearance: none;
       -webkit-appearance: none;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 10px 16px;
-      border: 1px solid var(--line-2);
-      background: transparent;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 9px 16px;
+      border: 2px solid var(--line-2);
+      background: var(--panel-2);
       color: var(--text);
       cursor: pointer;
-      transition: background 0.12s, border-color 0.12s, color 0.12s;
+      box-shadow: 3px 3px 0 var(--shadow);
+      transition: none;
     }
-    .btn:hover {
-      background: var(--panel-3);
-      border-color: var(--dim);
+    @media (hover: hover) {
+      .btn:hover {
+        background: var(--panel-3);
+        border-color: var(--dim);
+        transform: translate(-1px, -1px);
+        box-shadow: 4px 4px 0 var(--shadow);
+      }
     }
     .btn:active {
-      transform: translateY(1px);
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--shadow);
     }
     .btn:focus-visible {
       outline: 2px solid var(--accent);
@@ -474,22 +655,35 @@
       border-color: var(--accent);
       color: var(--accent-ink);
     }
-    .btn.primary:hover {
-      background: #ffd863;
-      border-color: #ffd863;
+    .btn.primary::before {
+      content: "> ";
+      font-weight: 700;
+    }
+    .btn.primary.big::before {
+      content: ">> ";
+    }
+    @media (hover: hover) {
+      .btn.primary:hover {
+        background: #ffd75e;
+        border-color: #ffd75e;
+      }
     }
     .btn.danger {
       color: var(--danger);
-      border-color: #4a2c29;
+      border-color: #5a302c;
+      background: #150f10;
     }
-    .btn.danger:hover {
-      background: #221615;
-      border-color: var(--danger);
+    @media (hover: hover) {
+      .btn.danger:hover {
+        background: #221615;
+        border-color: var(--danger);
+      }
     }
     .btn.sm {
-      padding: 6px 10px;
-      font-size: 10px;
-      letter-spacing: 0.1em;
+      padding: 5px 9px;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      box-shadow: 2px 2px 0 var(--shadow);
     }
     .btn.wide {
       width: 100%;
@@ -504,20 +698,38 @@
       margin-bottom: 10px;
     }
     .step-name {
-      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       color: var(--text);
+    }
+    .step-name::before {
+      counter-increment: step;
+      content: counter(step, decimal-leading-zero);
+      display: inline-block;
+      padding: 1px 4px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 9px;
+      letter-spacing: 0.04em;
     }
     .step-line {
       flex: 1;
       height: 1px;
-      background: var(--line);
+      background: repeating-linear-gradient(90deg, var(--line-2) 0 4px, transparent 4px 9px);
     }
     .step-hint {
       font-size: 10px;
-      letter-spacing: 0;
-      color: var(--faint);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      border: 1px solid var(--line);
+      background: #0b0e13;
+      padding: 2px 7px;
       white-space: nowrap;
     }
 
@@ -576,6 +788,7 @@
       display: flex;
       align-items: center;
       gap: 9px;
+      position: relative;
       transition: background 0.12s;
     }
     .map-card:hover {
@@ -583,6 +796,19 @@
     }
     .map-card.selected {
       box-shadow: inset 0 0 0 2px var(--accent);
+      background: #171a12;
+    }
+    .map-card.selected::after,
+    .driver-card.selected::after,
+    .car-card.selected::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-top: 10px solid var(--accent);
+      border-left: 10px solid transparent;
     }
     .map-preview {
       display: block;
@@ -590,7 +816,7 @@
       height: 34px;
       flex-shrink: 0;
       image-rendering: pixelated;
-      background: #0d1014;
+      background: #0a0d11;
       border: 1px solid var(--line);
     }
     .map-meta {
@@ -623,13 +849,14 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      position: relative;
       transition: background 0.12s;
     }
     .driver-card:hover {
       background: var(--panel-2);
     }
     .driver-card.selected {
-      background: #1b1c17;
+      background: #171a12;
       box-shadow: inset 0 0 0 2px var(--accent);
     }
     .driver-avatar {
@@ -637,7 +864,8 @@
       height: 40px;
       flex-shrink: 0;
       image-rendering: pixelated;
-      background: #0d1014;
+      background: #0a0d11;
+      border: 1px solid var(--line);
     }
     .driver-info {
       min-width: 0;
@@ -681,25 +909,30 @@
       padding: 8px 10px;
       margin: -8px 0 18px;
       border: 1px solid var(--line);
-      background: #14181e;
+      border-left: 3px solid var(--accent);
+      background: var(--panel-2);
+      box-shadow: 4px 4px 0 var(--shadow);
     }
     .stand-portrait {
       width: 48px;
       height: 48px;
       flex-shrink: 0;
       image-rendering: pixelated;
-      background: #12161d;
+      background: #0a0d11;
+      border: 1px solid var(--line);
     }
     .stand-copy {
       min-width: 0;
     }
     .stand-kicker {
       font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       color: var(--faint);
     }
     .stand-name {
       margin-top: 1px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--accent);
     }
@@ -769,13 +1002,14 @@
       color: var(--faint);
     }
     .stat-bar-bg {
-      height: 5px;
+      height: 6px;
       background: #0a0c0f;
       border: 1px solid #242931;
     }
     .stat-bar-fill {
       height: 100%;
-      background: var(--accent);
+      background-color: var(--accent);
+      background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.4) 0 1px, transparent 1px 6px);
     }
     .stat-val {
       color: var(--dim);
@@ -786,7 +1020,7 @@
     /* Car grid */
     .car-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1px;
       background: var(--line);
       border: 1px solid var(--line);
@@ -809,13 +1043,14 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      position: relative;
       transition: background 0.12s;
     }
     .car-card:hover {
       background: var(--panel-2);
     }
     .car-card.selected {
-      background: #1b1c17;
+      background: #171a12;
       box-shadow: inset 0 0 0 2px var(--accent);
     }
     .car-preview {
@@ -862,8 +1097,9 @@
       z-index: 3;
       margin: 0 -20px;
       padding: 12px 20px;
-      background: var(--panel);
-      border-top: 1px solid var(--line);
+      background: var(--panel-2);
+      border-top: 2px solid var(--line-2);
+      box-shadow: 0 -6px 0 rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -875,7 +1111,9 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 4px 14px;
-      font-size: 10px;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       color: var(--faint);
     }
     .keys span {
@@ -883,10 +1121,12 @@
     }
     kbd {
       font-family: inherit;
-      font-size: 10px;
+      font-size: 9px;
+      font-weight: 700;
       color: var(--text);
       border: 1px solid var(--line-2);
-      background: #191d23;
+      border-bottom-width: 3px;
+      background: #1a1f27;
       padding: 1px 5px;
       margin-right: 3px;
     }
@@ -897,6 +1137,17 @@
       .start-bar .btn {
         width: 100%;
         text-align: center;
+        font-size: 12px;
+      }
+    }
+    @media (max-height: 560px) and (max-width: 900px) {
+      .keys {
+        display: none;
+      }
+      .start-bar .btn {
+        width: 100%;
+        text-align: center;
+        font-size: 12px;
       }
     }
 
@@ -907,24 +1158,29 @@
     .result-kicker {
       font-size: 10px;
       font-weight: 400;
-      color: var(--faint);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
     }
     .result-title {
-      margin: 4px 0 0;
-      font-size: clamp(24px, 3.4vw, 32px);
+      margin: 6px 0 0;
+      font-size: clamp(26px, 3.4vw, 34px);
       line-height: 1.05;
       letter-spacing: -0.01em;
       color: var(--text);
+      text-shadow: 3px 3px 0 #161a21;
     }
     .result-title.win {
       color: var(--accent);
+      text-shadow: 3px 3px 0 #3a2f0a;
     }
     .result-title.loss {
       color: var(--danger);
+      text-shadow: 3px 3px 0 #2a1413;
     }
     .result-table {
       margin: 16px 0;
-      border-top: 1px solid var(--line);
+      border-top: 2px solid var(--line-2);
     }
     .result-line {
       display: flex;
@@ -935,7 +1191,9 @@
       border-bottom: 1px solid var(--line);
     }
     .result-line span {
-      font-size: 11px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       color: var(--faint);
       white-space: nowrap;
     }
@@ -1102,11 +1360,12 @@
     .touch-btn {
       width: 56px;
       height: 50px;
-      background: rgba(8, 9, 12, 0.68);
-      border: 1px solid rgba(233, 230, 221, 0.4);
+      background: rgba(9, 11, 15, 0.82);
+      border: 2px solid rgba(240, 237, 228, 0.45);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
       color: var(--text);
       font-family: inherit;
-      font-size: 17px;
+      font-size: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1118,6 +1377,8 @@
       background: var(--accent);
       border-color: var(--accent);
       color: var(--accent-ink);
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
     }
 
     /* Portrait phone hint: ask the player to rotate to landscape */
@@ -1158,6 +1419,168 @@
         margin-top: 8px;
       }
     }
+    /* Large desktop: let the cockpit fill a 1080p frame */
+    @media (min-width: 1500px) and (min-height: 800px) {
+      .title-screen {
+        max-width: 1180px;
+      }
+      .title-logo {
+        font-size: clamp(64px, 7.2vw, 116px);
+      }
+      .title-lede {
+        font-size: 15px;
+      }
+      .title-main > .title-side {
+        flex: 0 0 340px;
+      }
+      .side-row {
+        padding: 12px 0;
+        font-size: 11px;
+      }
+      .panel {
+        max-width: 1000px;
+      }
+      .panel-top {
+        padding: 13px 28px;
+      }
+      .panel-body {
+        padding: 24px 28px 0;
+      }
+      .start-bar {
+        margin: 0 -28px;
+        padding: 14px 28px;
+      }
+      .hero-title {
+        font-size: clamp(32px, 2.4vw, 44px);
+      }
+      .hero-sub {
+        font-size: 14px;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 10px 18px;
+      }
+      .btn.big {
+        min-height: 54px;
+        padding: 13px 38px;
+        font-size: 15px;
+      }
+      .btn.sm {
+        padding: 6px 10px;
+        font-size: 10px;
+      }
+      .step-name {
+        font-size: 13px;
+      }
+      .best,
+      .step-hint {
+        font-size: 11px;
+      }
+      .driver-grid {
+        margin-bottom: 22px;
+      }
+      .driver-card {
+        padding: 12px 13px;
+        gap: 12px;
+      }
+      .driver-avatar {
+        width: 48px;
+        height: 48px;
+      }
+      .driver-name {
+        font-size: 14px;
+      }
+      .driver-skill-title {
+        font-size: 11px;
+      }
+      .driver-skill-desc {
+        font-size: 11px;
+      }
+      .stand-panel {
+        margin: -10px 0 22px;
+        padding: 10px 12px;
+      }
+      .stand-portrait {
+        width: 56px;
+        height: 56px;
+      }
+      .stand-name {
+        font-size: 15px;
+      }
+      .stand-desc {
+        font-size: 11px;
+      }
+      .map-grid {
+        margin-bottom: 22px;
+      }
+      .map-card {
+        padding: 9px 10px;
+        gap: 11px;
+      }
+      .map-preview {
+        width: 66px;
+        height: 39px;
+      }
+      .map-name {
+        font-size: 13px;
+      }
+      .map-tag {
+        font-size: 11px;
+      }
+      .car-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .car-card {
+        padding: 13px;
+      }
+      .car-preview {
+        width: 148px;
+        height: 60px;
+      }
+      .car-name {
+        font-size: 15px;
+      }
+      .car-tag {
+        font-size: 11px;
+      }
+      .car-skill {
+        font-size: 11px;
+      }
+      .detail-name {
+        font-size: 22px;
+      }
+      .detail-tag {
+        font-size: 11px;
+      }
+      .detail-skill {
+        font-size: 11px;
+      }
+      .stat-row {
+        grid-template-columns: 62px minmax(0, 1fr) 34px;
+        font-size: 11px;
+      }
+      .stat-bar-bg {
+        height: 8px;
+      }
+      .result-title {
+        font-size: clamp(30px, 2.6vw, 42px);
+      }
+      .result-line span {
+        font-size: 11px;
+      }
+      .result-line strong {
+        font-size: 14px;
+      }
+      .result-line.total strong {
+        font-size: 22px;
+      }
+      .keys {
+        font-size: 10px;
+      }
+      kbd {
+        font-size: 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1195,11 +1618,13 @@
           <span id="bootStatus">Menyiapkan mesin</span>
           <b id="bootPct">0%</b>
         </div>
+        <div class="boot-note">10 mobil &middot; 05 supir &middot; 05 stand &middot; 04 medan</div>
       </div>
     </div>
 
     <!-- TITLE / LANDING -->
     <div id="titleOverlay" class="overlay hidden">
+      <div class="flag-strip" aria-hidden="true"></div>
       <div class="title-screen">
         <div class="title-top">
           <span class="brand">Pixel Highway Racer</span>
@@ -1210,7 +1635,13 @@
           <div>
             <p class="title-kicker">Arcade balap 16-bit</p>
             <h1 class="title-logo">PIXEL<br /><span>HIGHWAY</span></h1>
-            <p class="title-lede">Sembilan mobil, lima supir, lima stand, empat medan. Gas di pesisir, salju, gurun, atau jalur rally &mdash; salip lawan dan habiskan 10 km sebelum waktu habis.</p>
+            <p class="title-lede">Sepuluh mobil, lima supir, lima stand, empat medan. Gas di pesisir, salju, gurun, atau jalur rally &mdash; salip lawan dan habiskan 10 km sebelum waktu habis.</p>
+            <div class="title-chips" aria-hidden="true">
+              <span>10 mobil</span>
+              <span>05 supir</span>
+              <span>05 stand</span>
+              <span>04 medan</span>
+            </div>
             <div class="title-actions">
               <button type="button" class="btn primary big" id="btnPlay">Mulai</button>
               <button type="button" class="btn" id="btnHowTo" aria-expanded="false" aria-controls="howTo">Cara main</button>
@@ -1226,6 +1657,7 @@
         </div>
 
         <div id="howTo" class="howto hidden">
+          <button type="button" class="btn sm howto-close" id="btnHowtoClose">Tutup</button>
           <div>
             <div class="howto-title">Kontrol</div>
             <div class="key-line"><kbd>W</kbd><kbd>S</kbd><span>Pindah jalur</span></div>
@@ -1267,7 +1699,7 @@
         <div class="panel-body">
           <header class="hero">
             <h1 class="hero-title">Garasi</h1>
-            <p class="hero-sub">Sembilan mobil, lima supir, lima stand, empat medan. Skill supir di <b>E</b>, skill mobil di <b>F</b>.</p>
+            <p class="hero-sub">Sepuluh mobil, lima supir, lima stand, empat medan. Skill supir di <b>E</b>, skill mobil di <b>F</b>.</p>
           </header>
 
           <div class="step">
@@ -1423,7 +1855,7 @@
     const CHECKPOINT_INTERVAL = 2250; // every 2250m
 
     // =========================================================================
-    // 2. REAL-WORLD CARS DATA (6 ICONIC CARS)
+    // 2. REAL-WORLD CARS DATA (10 ICONIC CARS)
     // =========================================================================
     const CARS = [
       {
@@ -1585,6 +2017,26 @@
         wingStyle: "gtr",
         livery: "gtr",
         skill: { name: "ATTESA LAUNCH", type: "launch", desc: "Akselerasi +60% & top speed +60 (2 detik)", cooldown: 15, duration: 2, accelMul: 1.6, topAdd: 60 }
+      },
+      {
+        id: "supra",
+        name: "Toyota Supra MK4",
+        tag: "Oranye / Karbon • JDM 2JZ",
+        topSpeedStat: 8,
+        accelStat: 9,
+        handlingStat: 8,
+        maxSpeed: 350,
+        accel: 162,
+        handling: 300,
+        body: "#f97316",
+        bodyDark: "#c2410c",
+        accent: "#fde68a",
+        window: "#17212b",
+        wheel: "#cbd5e1",
+        caliper: "#facc15",
+        wingStyle: "supra",
+        livery: "supra",
+        skill: { name: "2JZ SURGE", type: "surge", desc: "Top speed +35 & akselerasi +20% (3 detik)", cooldown: 16, duration: 3, topAdd: 35, accelMul: 1.2 }
       },
       {
         id: "gt3rs",
@@ -2488,6 +2940,38 @@
         // Front grille + gold lip
         px(42, 5, 4, 4, "#0f172a");
         px(-44, 10, 88, 2, ac);
+      } else if (liv === "supra") {
+        // --- TOYOTA SUPRA MK4 (SMOOTH JDM COUPE + TALL REAR WING) ---
+        px(-45, -4, 90, 16, "#0b0e14");
+        px(-29, -12, 48, 9, "#0b0e14");
+        // Tall rear wing on silver uprights
+        px(-40, -17, 4, 14, "#94a3b8");
+        px(-49, -19, 17, 4, "#0f172a");
+        px(-49, -19, 3, 4, ac);
+        px(-45, -18, 9, 1, ac);
+        // Rounded coupe body with a long hood
+        px(-44, -3, 88, 14, b);
+        px(22, -2, 20, 12, b);
+        px(38, 2, 8, 8, b);
+        px(-26, -11, 46, 9, b);
+        // Smooth shoulder + rocker panel
+        px(-43, 7, 87, 2, bd);
+        px(-42, 9, 80, 3, "#1e293b");
+        // Hood vents
+        px(18, -1, 12, 2, bd);
+        // Wraparound greenhouse + B-pillar
+        px(-22, -9, 17, 6, win);
+        px(-1, -9, 18, 6, win);
+        px(-4, -10, 3, 7, "#0f172a");
+        px(-2, -8, 4, 4, "rgba(255,255,255,0.3)");
+        // Gold side pinstripe + front lip
+        px(-38, 5, 70, 2, ac);
+        px(38, 9, 8, 2, "#0f172a");
+        // Quad round taillights
+        px(-45, 1, 4, 3, "#ef4444");
+        px(-40, 1, 4, 3, "#ef4444");
+        px(-45, 5, 4, 3, "#ef4444");
+        px(-40, 5, 4, 3, "#ef4444");
       } else if (liv === "gt3rs") {
         // --- PORSCHE 911 GT3 RS (ROUND EYES + SWAN-NECK WING) ---
         px(-46, -3, 92, 15, "#0b0e14");
@@ -2757,9 +3241,20 @@
       tick();
     }
 
+    function setHowTo(open) {
+      const panel = document.getElementById("howTo");
+      const btn = document.getElementById("btnHowTo");
+      if (!panel || !btn) return;
+      panel.classList.toggle("hidden", !open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "Tutup" : "Cara main";
+      if (titleOverlay) titleOverlay.classList.toggle("howto-open", open);
+    }
+
     function openGarage() {
       audio.unlock();
       audio.playTone(640, 0.06, "square", 0.06);
+      setHowTo(false);
       if (titleOverlay) titleOverlay.classList.add("hidden");
       if (startOverlay) startOverlay.classList.remove("hidden");
       loadBestScore();
@@ -2952,7 +3447,7 @@
       // Light poles
       gameState.lightPoles = [120, 340, 560];
 
-      // 3 Rivals using other cars from the 6-car roster
+      // 3 Rivals using other cars from the 10-car roster
       gameState.rivals = [];
       let rCount = 0;
       for (let i = 0; i < CARS.length && rCount < 3; i++) {
@@ -3195,7 +3690,7 @@
       if (e.code === "Space" || e.key === " ") keys.nitro = false;
     });
 
-    // On-canvas interactive zones (Top-left gear button, bottom-left 3 racing pedals)
+    // On-canvas interactive zones (top-left gear/skills, bottom brake + gas/nitro)
     function getCanvasCoords(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -3231,12 +3726,12 @@
         toggleMute();
         return;
       }
-      // Bottom-left Racing Pedals: Brake [10..48], Nitro [50..88], Gas [90..134]
-      if (pt.y >= 292 && pt.y <= 356) {
+      // Bottom pedals: brake on the left, gas + nitro on the right
+      if (pt.y >= 282) {
         let pedal = null;
-        if (pt.x >= 10 && pt.x <= 48) pedal = "brake";
-        else if (pt.x >= 50 && pt.x <= 88) pedal = "nitro";
-        else if (pt.x >= 90 && pt.x <= 134) pedal = "gas";
+        if (pt.x >= 10 && pt.x <= 60) pedal = "brake";
+        else if (pt.x >= 504 && pt.x <= 566) pedal = "gas";
+        else if (pt.x >= 566 && pt.x <= 624) pedal = "nitro";
         if (pedal) {
           activePointers.set(e.pointerId, pedal);
           keys[pedal] = true;
@@ -3314,11 +3809,9 @@
     const btnHowTo = document.getElementById("btnHowTo");
     const howTo = document.getElementById("howTo");
     if (btnHowTo && howTo) {
-      btnHowTo.addEventListener("click", () => {
-        const open = howTo.classList.toggle("hidden") === false;
-        btnHowTo.setAttribute("aria-expanded", open ? "true" : "false");
-        btnHowTo.textContent = open ? "Tutup" : "Cara main";
-      });
+      btnHowTo.addEventListener("click", () => setHowTo(howTo.classList.contains("hidden")));
+      const btnHowtoClose = document.getElementById("btnHowtoClose");
+      if (btnHowtoClose) btnHowtoClose.addEventListener("click", () => setHowTo(false));
     }
     const btnTitleFullscreen = document.getElementById("btnTitleFullscreen");
     if (btnTitleFullscreen) btnTitleFullscreen.addEventListener("click", toggleFullscreen);
@@ -4633,12 +5126,14 @@
         }
       }
 
-      // --- BOTTOM-LEFT: 3 Checkered Racing Pedals (Brake, Nitro, Gas) ---
-      drawPedal(12, 302, 34, 50, "REM", keys.brake, "#8b919b");
-      drawPedal(52, 302, 34, 50, "N2O", keys.nitro, "#f2c94c");
-      drawPedal(92, 290, 36, 62, "GAS", keys.gas, "#e9e6dd");
+      // --- BOTTOM-LEFT: Brake pedal ---
+      drawPedal(16, 306, 40, 46, "REM", keys.brake, "#8b919b");
 
-      // --- BOTTOM-RIGHT: Dual-Gauge Dashboard Cluster (RPM + Speedometer + Gear + Digital Readout + Nitro Bar) ---
+      // --- BOTTOM-RIGHT: Gas + Nitro pedals ---
+      drawPedal(514, 288, 48, 64, "GAS", keys.gas, "#e9e6dd");
+      drawPedal(570, 300, 44, 52, "N2O", keys.nitro, "#f2c94c");
+
+      // --- BOTTOM-CENTRE: Compact dashboard (gear, RPM, speed, nitro) ---
       drawDashboardCluster();
     }
 
@@ -4664,6 +5159,8 @@
 
     function drawPedal(x, y, w, h, label, pressed, color) {
       const py = pressed ? y + 3 : y;
+      ctx.fillStyle = "#030405";
+      ctx.fillRect(x + 3, py + 3, w, h);
       ctx.fillStyle = "#0a0c0f";
       ctx.fillRect(x - 1, py - 1, w + 2, h + 2);
       ctx.fillStyle = pressed ? "#717883" : color;
@@ -4675,63 +5172,66 @@
         ctx.fillRect(x + w - 12, gy + 4, 6, 6);
       }
       ctx.fillStyle = "#151104";
-      ctx.font = "bold 8px monospace";
+      ctx.font = "bold 9px monospace";
       ctx.textAlign = "center";
-      ctx.fillText(label, x + w / 2, py + h - 4);
+      ctx.fillText(label, x + w / 2, py + h - 5);
     }
 
     function drawDashboardCluster() {
-      // Dark dashboard housing
+      // Centred compact readout: gear + shift LEDs, RPM gauge, digital speed, nitro bar.
+      const px = 170;
+      const py = 292;
+
+      // Dashboard housing
       ctx.fillStyle = "#0d1014";
-      ctx.fillRect(350, 272, 290, 88);
-      ctx.fillStyle = "#242931";
-      ctx.fillRect(350, 272, 290, 3);
+      ctx.fillRect(px, py, 300, 68);
+      ctx.fillStyle = "#3b4551";
+      ctx.fillRect(px, py, 300, 2);
 
       // Gear readout
       ctx.fillStyle = "#8b919b";
-      ctx.font = "bold 9px monospace";
+      ctx.font = "bold 8px monospace";
       ctx.textAlign = "left";
-      ctx.fillText("GEAR", 358, 286);
+      ctx.fillText("GEAR", px + 12, py + 16);
 
       ctx.fillStyle = "#f2c94c";
-      ctx.font = "bold 16px monospace";
-      ctx.fillText(String(gameState.gear), 388, 289);
+      ctx.font = "bold 20px monospace";
+      ctx.fillText(String(gameState.gear), px + 12, py + 38);
 
       // Shift LED bars
       const ledColors = ["#f2c94c", "#f2c94c", "#f2c94c", "#f2c94c", "#dd5b50"];
       const litCount = Math.floor((gameState.rpm / 7.8) * 5);
       for (let i = 0; i < 5; i++) {
         ctx.fillStyle = i < litCount ? ledColors[i] : "#1a1e24";
-        ctx.fillRect(358, 326 - i * 7, 18, 5);
+        ctx.fillRect(px + 44, py + 50 - i * 7, 12, 4);
       }
 
-      // Nitro bar
-      ctx.fillStyle = "#8b919b";
-      ctx.font = "bold 8px monospace";
-      ctx.fillText("N2O", 358, 342);
-      ctx.fillStyle = "#1a1e24";
-      ctx.fillRect(358, 345, 76, 8);
-      ctx.fillStyle = gameState.isNitro ? "#ffffff" : "#f2c94c";
-      ctx.fillRect(359, 346, Math.round((gameState.nitro / 100) * 74), 6);
+      // RPM gauge
+      drawAnalogGauge(px + 114, py + 36, 26, gameState.rpm, 8, "RPM", true);
 
       // Digital speed box
       ctx.fillStyle = "#08090c";
-      ctx.fillRect(442, 334, 68, 19);
+      ctx.fillRect(px + 158, py + 10, 132, 24);
       ctx.strokeStyle = "#3d444e";
       ctx.lineWidth = 1;
-      ctx.strokeRect(442, 334, 68, 19);
+      ctx.strokeRect(px + 158, py + 10, 132, 24);
       ctx.fillStyle = "#e9e6dd";
-      ctx.font = "bold 12px monospace";
+      ctx.font = "bold 14px monospace";
       ctx.textAlign = "right";
-      ctx.fillText(`${Math.round(gameState.speed)}`, 484, 348);
+      ctx.fillText(`${Math.round(gameState.speed)}`, px + 252, py + 27);
       ctx.fillStyle = "#8b919b";
       ctx.font = "bold 8px monospace";
-      ctx.fillText("KMH", 507, 348);
+      ctx.fillText("KMH", px + 284, py + 27);
 
-      // Left gauge: RPM tachometer
-      drawAnalogGauge(456, 294, 38, gameState.rpm, 8, "RPM", true);
-      // Right gauge: speedometer
-      drawAnalogGauge(582, 304, 44, gameState.speed, 400, "KM/H", false);
+      // Nitro bar
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#8b919b";
+      ctx.font = "bold 8px monospace";
+      ctx.fillText("N2O", px + 158, py + 44);
+      ctx.fillStyle = "#1a1e24";
+      ctx.fillRect(px + 158, py + 47, 132, 8);
+      ctx.fillStyle = gameState.isNitro ? "#ffffff" : "#f2c94c";
+      ctx.fillRect(px + 159, py + 48, Math.round((gameState.nitro / 100) * 130), 6);
     }
 
     const gaugeCache = new Map();
